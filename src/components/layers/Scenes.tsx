@@ -12,7 +12,7 @@ import { mix, ramp, springy } from "./anim";
  */
 
 type SceneLayer = Extract<Layer, { type: "scene" }>;
-type P = { t: number };
+type P = { t: number; cue?: number };
 
 const ink = (color: string, w: number) => ({
   fill: "none",
@@ -571,6 +571,355 @@ const Pay: React.FC<P> = ({ t }) => {
   );
 };
 
+/**
+ * Photo de Noël qui se décolle : un polaroid parfait (sapin, étoile, trois sourires) glisse
+ * dans un coin et révèle dessous le vrai Noël, en pointillés : un sapin qui penche, une seule
+ * personne, un gribouillis au-dessus de sa tête qui se dessine.
+ */
+const Polaroid: React.FC<P> = ({ t, cue }) => {
+  const pal = usePalette();
+  const { dx, dy } = useRiso();
+  const curl = ramp(t, 0.45, 0.35) * (1 - ramp(t, 0.95, 0.25));
+  const peel = ramp(t, 0.75, 0.85, "inOut");
+  const scrib = ramp(t, cue !== undefined ? cue + 0.05 : 1.25, 0.9);
+  const reveal = ramp(t, 0.85, 0.5);
+  const frame = { x: -170, y: -210, w: 340, h: 420 };
+  const win = { x: -140, y: -180, w: 280, h: 290 };
+  const tree = "M 70,-160 L 128,-30 L 12,-30 Z";
+  const star = "M 70,-182 L 76,-168 L 90,-166 L 79,-157 L 83,-143 L 70,-151 L 57,-143 L 61,-157 L 50,-166 L 64,-168 Z";
+  const scribble =
+    "M -110,-70 C -130,-110 -70,-130 -60,-95 C -50,-140 10,-130 0,-90 C 30,-120 60,-70 20,-60 C 50,-40 0,-10 -20,-35 C -40,-5 -100,-15 -80,-45 C -125,-40 -130,-90 -95,-85 L -60,-70 L -30,-100 L -10,-60 L 10,-85";
+  const c = 70 * curl;
+  return (
+    <g transform="translate(80, 40)">
+      {/* Dessous : le vrai Noël, en pointillés */}
+      <g opacity={0.35 + 0.65 * reveal}>
+        <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={14} {...ink(pal.fg, 6)} strokeDasharray="16 14" />
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={6} {...ink(pal.fg, 4)} strokeDasharray="6 12" />
+        {/* Sapin qui penche, presque nu, une seule boule rouge */}
+        <g transform="rotate(12, 80, 100)">
+          <path d="M 80,100 L 80,-120 M 80,-80 L 40,-50 M 80,-80 L 118,-56 M 80,-30 L 34,0 M 80,-30 L 124,-4" {...ink(pal.fg, 6)} />
+          <circle cx={118} cy={-46} r={12} fill={pal.shadow} />
+        </g>
+        {/* Une seule personne, bouche plate */}
+        <circle cx={-60 + dx} cy={30 + dy} r={34} fill={pal.shadow} opacity={0.9} />
+        <circle cx={-60} cy={30} r={34} fill={pal.bg} />
+        <circle cx={-60} cy={30} r={34} {...ink(pal.fg, 6)} />
+        <circle cx={-72} cy={24} r={4} fill={pal.fg} />
+        <circle cx={-48} cy={24} r={4} fill={pal.fg} />
+        <path d="M -70,44 L -50,44" {...ink(pal.fg, 4)} />
+        <path d="M -112,110 C -108,78 -12,78 -8,110" {...ink(pal.fg, 6)} />
+        {/* Le gribouillis au-dessus de sa tête */}
+        <path d={scribble} transform={`translate(${dx}, ${dy})`} {...ink(pal.shadow, 7)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - scrib} opacity={0.9} />
+        <path d={scribble} {...ink(pal.fg, 5)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - scrib} />
+      </g>
+      {/* Dessus : la photo parfaite, qui se décolle et glisse dans le coin */}
+      <g
+        transform={`translate(${mix(0, -250, peel) - 12 * Math.max(0, t - 1.6)}, ${mix(0, -210, peel)}) rotate(${mix(-3, -14, peel) - 2 * Math.max(0, t - 1.6)}) scale(${mix(1, 0.6, peel)})`}
+      >
+        <rect x={frame.x + dx * 1.3} y={frame.y + dy * 1.3} width={frame.w} height={frame.h} rx={14} fill={pal.shadow} opacity={0.92} />
+        <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={14} fill={pal.bg} />
+        <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={14} {...ink(pal.fg, 7)} />
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={6} fill={pal.muted} opacity={0.35} />
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={6} {...ink(pal.fg, 5)} />
+        {/* Sapin, étoile */}
+        <path d={tree} transform={`translate(${dx}, ${dy})`} fill={pal.shadow} opacity={0.92} />
+        <path d={tree} fill={pal.bg} />
+        <path d={tree} {...ink(pal.fg, 5)} />
+        <path d="M 70,-30 L 70,-10" {...ink(pal.fg, 6)} />
+        <path d={star} fill={pal.shadow} />
+        <path d={star} {...ink(pal.fg, 3)} />
+        {/* Trois sourires alignés */}
+        {[-95, -40, 15].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy={30} r={26} fill={pal.bg} />
+            <circle cx={x} cy={30} r={26} {...ink(pal.fg, 5)} />
+            <path d={`M ${x - 11},${34} C ${x - 6},${46} ${x + 6},${46} ${x + 11},${34}`} {...ink(pal.fg, 4)} />
+            <path d={`M ${x - 30},${108} C ${x - 28},${72} ${x + 28},${72} ${x + 30},${108}`} {...ink(pal.fg, 5)} />
+          </g>
+        ))}
+        <path d="M -110,160 L 30,160" {...ink(pal.muted, 10)} />
+        {/* Le coin qui se soulève */}
+        {curl > 0 && (
+          <g>
+            <path d={`M ${170 - c},-210 L 170,-210 L 170,${-210 + c} Z`} fill={pal.bg} />
+            <path d={`M ${170 - c},-210 L ${170 - c},${-210 + c} L 170,${-210 + c} Z`} fill={pal.muted} />
+            <path d={`M ${170 - c},-210 L ${170 - c},${-210 + c} L 170,${-210 + c}`} {...ink(pal.fg, 5)} />
+          </g>
+        )}
+      </g>
+    </g>
+  );
+};
+
+/** Calendrier de l'Avent : les cases 10 à 23 s'ouvrent une à une, puis la grande case 24 révèle une étoile rouge. */
+const Advent: React.FC<P> = ({ t }) => {
+  const pal = usePalette();
+  const theme = useTheme();
+  const { dx, dy } = useRiso();
+  const cell = 118;
+  const gap = 18;
+  const x0 = -2 * cell - 1.5 * gap;
+  const y0 = -2 * cell - 1.5 * gap + 20;
+  const pos = (i: number) => ({ x: x0 + (i % 4) * (cell + gap), y: y0 + Math.floor(i / 4) * (cell + gap) });
+  const starPath = "M 0,-46 L 13,-15 L 46,-13 L 20,8 L 29,42 L 0,23 L -29,42 L -20,8 L -46,-13 L -13,-15 Z";
+  const Door: React.FC<{ x: number; y: number; w: number; h: number; p: number; n: number; size: number; children?: React.ReactNode }> = ({ x, y, w, h, p, n, size, children }) => (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={12} fill={pal.muted} opacity={0.35 * Math.min(1, p * 3)} />
+      {children}
+      {/* Volet qui pivote vers la gauche */}
+      <g transform={`translate(${x}, ${y}) scale(${1 - 0.86 * p}, 1)`}>
+        <rect x={0} y={0} width={w} height={h} rx={12} fill={pal.bg} />
+        <rect x={0} y={0} width={w} height={h} rx={12} {...ink(pal.fg, 6)} />
+        <text x={w / 2} y={h / 2 + size * 0.36} textAnchor="middle" fontFamily={theme.font.family} fontSize={size} fontWeight={800} fill={pal.fg} opacity={1 - p}>
+          {n}
+        </text>
+      </g>
+    </g>
+  );
+  const W = 4 * cell + 3 * gap + 60;
+  const big = pos(14);
+  const last = ramp(t, 1.6, 0.35);
+  const star = Math.max(0, springy(t, 1.75, 0.5));
+  return (
+    <g>
+      <rect x={x0 - 30 + dx * 1.3} y={y0 - 30 + dy * 1.3} width={W} height={W} rx={30} fill={pal.shadow} opacity={0.92} />
+      <rect x={x0 - 30} y={y0 - 30} width={W} height={W} rx={30} fill={pal.bg} />
+      <rect x={x0 - 30} y={y0 - 30} width={W} height={W} rx={30} {...ink(pal.fg, 8)} />
+      <path d={`M -60,${y0 - 30} C -40,${y0 - 80} -10,${y0 - 70} 0,${y0 - 34} C 10,${y0 - 70} 40,${y0 - 80} 60,${y0 - 30}`} {...ink(pal.fg, 7)} fill={pal.shadow} />
+      {Array.from({ length: 14 }, (_, i) => {
+        const { x, y } = pos(i);
+        const p = ramp(t, 0.25 + i * 0.09, 0.25);
+        return (
+          <Door key={i} x={x} y={y} w={cell} h={cell} n={10 + i} size={56} p={p}>
+            <circle cx={x + cell / 2 + 10} cy={y + cell / 2} r={14} fill={pal.shadow} opacity={p} />
+          </Door>
+        );
+      })}
+      <Door x={big.x} y={big.y} w={2 * cell + gap} h={cell} n={24} size={72} p={last}>
+        <g transform={`translate(${big.x + cell + gap / 2 + 20}, ${big.y + cell / 2}) scale(${star})`}>
+          <path d={starPath} transform={`translate(${dx}, ${dy})`} fill={pal.fg} opacity={0.8} />
+          <path d={starPath} fill={pal.shadow} />
+          <path d={starPath} {...ink(pal.fg, 5)} />
+        </g>
+      </Door>
+    </g>
+  );
+};
+
+/** Table vue de dessus : six places en pointillés, une seule vraie assiette, une couronne de houx au centre. */
+const Tabletop: React.FC<P> = ({ t }) => {
+  const pal = usePalette();
+  const { dx, dy } = useRiso();
+  const n = 7;
+  const one = Math.max(0, springy(t, 1.0, 0.5));
+  const scallop = Array.from({ length: 24 }, (_, i) => {
+    const a0 = (i / 24) * Math.PI * 2;
+    const a1 = ((i + 1) / 24) * Math.PI * 2;
+    const r = 255;
+    return `${i === 0 ? `M ${r * Math.cos(a0)},${r * Math.sin(a0)}` : ""} Q ${(r + 26) * Math.cos((a0 + a1) / 2)},${(r + 26) * Math.sin((a0 + a1) / 2)} ${r * Math.cos(a1)},${r * Math.sin(a1)}`;
+  }).join(" ");
+  return (
+    <g>
+      <path d={scallop} transform={`translate(${dx * 1.3}, ${dy * 1.3})`} fill={pal.shadow} opacity={0.92} />
+      <path d={scallop} fill={pal.bg} />
+      <path d={scallop} {...ink(pal.fg, 7)} />
+      {/* Couronne de houx au centre */}
+      <circle r={62} {...ink(pal.fg, 5)} strokeDasharray="10 12" />
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        return <circle key={i} cx={62 * Math.cos(a)} cy={62 * Math.sin(a)} r={11} fill={pal.shadow} />;
+      })}
+      {Array.from({ length: n }, (_, i) => {
+        const a = Math.PI / 2 + (i / n) * Math.PI * 2;
+        const x = 172 * Math.cos(a);
+        const y = 172 * Math.sin(a);
+        const k = ramp(t, 0.15 + i * 0.09, 0.3);
+        if (i === 0) {
+          return (
+            <g key={i} transform={`translate(${x}, ${y}) scale(${one})`}>
+              <circle cx={dx} cy={dy} r={48} fill={pal.shadow} />
+              <circle r={48} fill={pal.bg} />
+              <circle r={48} {...ink(pal.fg, 7)} />
+              <circle r={30} {...ink(pal.fg, 4)} />
+              <path d="M -66,-26 L -66,26 M 66,-26 L 66,26" {...ink(pal.fg, 6)} />
+            </g>
+          );
+        }
+        return <circle key={i} cx={x} cy={y} r={44} {...ink(pal.fg, 5)} strokeDasharray="6 12" opacity={0.55 * k} />;
+      })}
+    </g>
+  );
+};
+
+/** Sapin en zigzag, étoile rouge, guirlande dont les ampoules clignotent doucement, deux cadeaux au pied. */
+const Tree: React.FC<P> = ({ t }) => {
+  const pal = usePalette();
+  const { dx, dy } = useRiso();
+  const tree = "M 0,-250 L 90,-130 L 50,-130 L 150,0 L 95,0 L 205,140 L -205,140 L -95,0 L -150,0 L -50,-130 L -90,-130 Z";
+  const star = "M 0,-300 L 12,-272 L 42,-270 L 19,-251 L 27,-222 L 0,-238 L -27,-222 L -19,-251 L -42,-270 L -12,-272 Z";
+  const bulbs = [
+    [-40, -150], [30, -110], [-80, -60], [70, -30], [-120, 40], [20, 60], [130, 100], [-60, 110],
+  ];
+  const starIn = Math.max(0, springy(t, 0.5, 0.5));
+  return (
+    <g>
+      <path d={tree} transform={`translate(${dx * 1.3}, ${dy * 1.3})`} fill={pal.shadow} opacity={0.92} />
+      <path d={tree} fill={pal.bg} />
+      <path d={tree} {...ink(pal.fg, 8)} />
+      <path d="M -30,140 L -30,190 L 30,190 L 30,140" {...ink(pal.fg, 7)} />
+      {/* Guirlande */}
+      <path d="M -50,-150 C 0,-120 40,-115 40,-110 M -90,-60 C -20,-40 40,-30 80,-30 M -130,40 C -60,70 60,70 140,100" {...ink(pal.fg, 3)} strokeDasharray="2 10" />
+      {bulbs.map(([x, y], i) => {
+        const on = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7);
+        const k = ramp(t, 0.2 + i * 0.07, 0.2);
+        return (
+          <g key={i} opacity={k}>
+            <circle cx={x} cy={y} r={13} fill={pal.shadow} opacity={0.25 + 0.75 * on} />
+            <circle cx={x} cy={y} r={13} {...ink(pal.fg, 4)} />
+          </g>
+        );
+      })}
+      <g transform={`translate(0, -261) scale(${starIn}) translate(0, 261)`}>
+        <path d={star} fill={pal.shadow} />
+        <path d={star} {...ink(pal.fg, 5)} />
+      </g>
+      {/* Deux cadeaux */}
+      {[
+        { x: -175, w: 110, h: 90 },
+        { x: 75, w: 90, h: 70 },
+      ].map((g, i) => (
+        <g key={i} transform={`translate(${g.x}, ${210 - g.h})`}>
+          <rect x={dx} y={dy} width={g.w} height={g.h} rx={8} fill={pal.shadow} opacity={0.9} />
+          <rect width={g.w} height={g.h} rx={8} fill={pal.bg} />
+          <rect width={g.w} height={g.h} rx={8} {...ink(pal.fg, 6)} />
+          <path d={`M ${g.w / 2},0 L ${g.w / 2},${g.h} M 0,${g.h / 2.4} L ${g.w},${g.h / 2.4}`} {...ink(pal.shadow, 9)} />
+          <path d={`M ${g.w / 2},0 C ${g.w / 2 - 30},-30 ${g.w / 2 - 34},2 ${g.w / 2},0 C ${g.w / 2 + 30},-30 ${g.w / 2 + 34},2 ${g.w / 2},0`} {...ink(pal.fg, 5)} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/** Guirlande lumineuse : les ampoules s'allument une à une, puis s'éteignent presque toutes, sauf une rouge. */
+const Garland: React.FC<P> = ({ t }) => {
+  const pal = usePalette();
+  const { dx, dy } = useRiso();
+  const n = 7;
+  const wire = (x: number) => -40 + 90 * Math.sin(((x + 300) / 600) * Math.PI);
+  const pts = Array.from({ length: 61 }, (_, i) => {
+    const x = -300 + i * 10;
+    return `${i ? "L" : "M"} ${x},${wire(x).toFixed(1)}`;
+  }).join(" ");
+  const bulb = "M -16,0 C -26,22 -24,52 0,64 C 24,52 26,22 16,0 Z";
+  return (
+    <g>
+      <path d={pts} transform={`translate(${dx}, ${dy})`} {...ink(pal.shadow, 9)} opacity={0.9} />
+      <path d={pts} {...ink(pal.fg, 6)} />
+      {Array.from({ length: n }, (_, i) => {
+        const x = -255 + i * 85;
+        const y = wire(x);
+        const on = ramp(t, 0.2 + i * 0.12, 0.12);
+        const keep = i === 4;
+        const off = keep ? 0 : ramp(t, 1.3 + ((i * 37) % 5) * 0.09, 0.08);
+        const flick = !keep && t > 1.2 && t < 1.7 ? 0.5 + 0.5 * Math.sin(t * 60 + i) : 1;
+        const lit = on * (1 - off) * flick;
+        const sway = 4 * Math.sin(t * 2 + i);
+        return (
+          <g key={i} transform={`translate(${x}, ${y + 6}) rotate(${sway})`}>
+            <rect x={-12} y={-12} width={24} height={20} rx={4} fill={pal.fg} />
+            {keep && <circle cy={34} r={58} fill={pal.shadow} opacity={0.22 * lit} />}
+            <path d={bulb} transform="translate(0, 6)" fill={pal.shadow} opacity={lit} />
+            <path d={bulb} transform="translate(0, 6)" {...ink(pal.fg, 5)} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Guirlande de bonshommes en papier, main dans la main ; des ciseaux coupent entre les deux derniers, qui se détache. */
+const Paperchain: React.FC<P> = ({ t, cue }) => {
+  const pal = usePalette();
+  const { dx, dy } = useRiso();
+  const doll =
+    "M -60,-34 L -26,-38 C -40,-52 -36,-84 0,-86 C 36,-84 40,-52 26,-38 L 60,-34 L 60,-14 L 24,-14 L 26,40 L 40,104 L 12,104 L 0,60 L -12,104 L -40,104 L -26,40 L -24,-14 L -60,-14 Z";
+  const snipAt = Math.min(1.2, Math.max(0.7, (cue ?? 1.6) - 0.6));
+  const cut = ramp(t, snipAt, 0.15);
+  const away = ramp(t, snipAt + 0.15, (cue ?? 1.6) + 2.4 - snipAt, "linear");
+  const scissIn = ramp(t, 0.35, 0.4) * (1 - ramp(t, snipAt + 0.5, 0.4));
+  const open = t < snipAt ? 14 + 12 * Math.abs(Math.sin(t * 9)) : mix(26, 2, cut);
+  const cx = 1.5 * 120;
+  const blade = "M 0,0 C 30,-16 100,-16 150,0 C 100,16 30,18 0,0 Z";
+  return (
+    <g transform="translate(-40, 0) scale(0.85)">
+      {[-2, -1, 0, 1, 2].map((k) => {
+        const last = k === 2;
+        const tx = k * 120 + (last ? mix(0, 90, away) : 0);
+        const ty = last ? mix(0, 70, away) + 6 * Math.sin(t * 2.4) * away : 0;
+        const r = last ? mix(0, 22, away) + 5 * Math.sin(t * 1.7) * away : 0;
+        return (
+          <g key={k} transform={`translate(${tx}, ${ty}) rotate(${r})`}>
+            <path d={doll} transform={`translate(${dx * 1.2}, ${dy * 1.2})`} fill={pal.shadow} opacity={0.92} />
+            <path d={doll} fill={pal.bg} />
+            <path d={doll} {...ink(pal.fg, 6)} />
+            <circle cx={-10} cy={-62} r={4} fill={pal.fg} />
+            <circle cx={10} cy={-62} r={4} fill={pal.fg} />
+          </g>
+        );
+      })}
+      {/* Ciseaux qui coupent entre le quatrième et le cinquième */}
+      <g opacity={scissIn} transform={`translate(${cx}, ${mix(-300, -170, ramp(t, 0.35, 0.5)) - 120 * ramp(t, snipAt + 0.2, 0.6)}) rotate(90)`}>
+        <g transform={`rotate(${open / 2})`}>
+          <path d={blade} {...ink(pal.fg, 5)} fill={pal.bg} />
+          <circle cx={-46} cy={-6} r={30} {...ink(pal.fg, 7)} fill={pal.bg} />
+        </g>
+        <g transform={`rotate(${-open / 2})`}>
+          <path d={blade} {...ink(pal.fg, 5)} fill={pal.bg} />
+          <circle cx={-46} cy={6} r={30} {...ink(pal.fg, 7)} fill={pal.bg} />
+        </g>
+        <circle r={6} fill={pal.fg} />
+      </g>
+    </g>
+  );
+};
+
+/** Liste de résolutions : une seule case se coche en rouge, une ligne se barre, les autres restent vides. */
+const Checklist: React.FC<P> = ({ t, cue }) => {
+  const pal = usePalette();
+  const theme = useTheme();
+  const { dx, dy } = useRiso();
+  const rows = [-120, -40, 40, 120, 200];
+  const lens = [230, 170, 250, 150, 200];
+  const tick = ramp(t, 0.5, 0.3);
+  const strikeAt = (cue ?? 1.6) + 0.1;
+  const strike = ramp(t, strikeAt, 0.5);
+  const sheet = "M -230,-270 L 230,-270 L 230,270 L -230,270 Z";
+  return (
+    <g transform={`rotate(-3)`}>
+      <path d={sheet} transform={`translate(${dx * 1.3}, ${dy * 1.3})`} fill={pal.shadow} opacity={0.92} />
+      <path d={sheet} fill={pal.bg} />
+      <path d={sheet} {...ink(pal.fg, 7)} />
+      <text x={-180} y={-185} fontFamily={theme.font.family} fontSize={54} fontWeight={800} fill={pal.fg}>
+        Cette année
+      </text>
+      {rows.map((y, i) => (
+        <g key={i} opacity={ramp(t, 0.1 + i * 0.06, 0.2)}>
+          <rect x={-180} y={y - 26} width={50} height={50} rx={8} {...ink(pal.fg, 5)} />
+          <path d={`M -100,${y} L ${-100 + lens[i]},${y}`} {...ink(pal.muted, 14)} />
+        </g>
+      ))}
+      <path d={`M -172,${rows[0] - 2} L -158,${rows[0] + 14} L -126,${rows[0] - 34}`} {...ink(pal.shadow, 10)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} />
+      {/* Après la ligne barrée, les cases vides restent vides : chacune reçoit un petit point rouge, l'une après l'autre */}
+      {[1, 3, 4].map((r, i) => {
+        const k = Math.max(0, springy(t, strikeAt + 0.55 + i * 0.25, 0.45));
+        return <circle key={r} cx={-155} cy={rows[r] - 1} r={9 * k} fill={pal.shadow} />;
+      })}
+      <path d={`M -110,${rows[2] - 4} C 0,${rows[2] - 12} 80,${rows[2] + 10} ${-100 + lens[2] + 20},${rows[2] - 2}`} {...ink(pal.fg, 6)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - strike} />
+    </g>
+  );
+};
+
 export const Scene: React.FC<{ layer: SceneLayer; t: number; d: number }> = ({ layer, t }) => {
   const lt = t - (layer.at ?? 0) + (layer.from ?? 0);
   const k = ramp(lt, 0, 0.45);
@@ -585,6 +934,13 @@ export const Scene: React.FC<{ layer: SceneLayer; t: number; d: number }> = ({ l
     layer.kind === "receipt" ? <Receipt t={lt} /> :
     layer.kind === "cart" ? <Cart t={lt} /> :
     layer.kind === "pay" ? <Pay t={lt} /> :
+    layer.kind === "advent" ? <Advent t={lt} /> :
+    layer.kind === "tabletop" ? <Tabletop t={lt} /> :
+    layer.kind === "tree" ? <Tree t={lt} /> :
+    layer.kind === "garland" ? <Garland t={lt} /> :
+    layer.kind === "paperchain" ? <Paperchain t={lt} cue={layer.cue} /> :
+    layer.kind === "checklist" ? <Checklist t={lt} cue={layer.cue} /> :
+    layer.kind === "polaroid" ? <Polaroid t={lt} cue={layer.cue} /> :
     <Blush t={lt} />;
   return (
     <g transform={`translate(${layer.x}, ${layer.y + mix(50, 0, k)}) scale(${layer.scale})`} opacity={k}>

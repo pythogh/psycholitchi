@@ -18,12 +18,12 @@ const mascotMood = z
   .describe("Humeur de la mascotte : contente, perplexe, surprise, rêveuse, gênée, envie (yeux étoiles), eurêka (« ! »), stressée (tremble, gouttes), agacée (sourcils froncés, fumée)");
 
 const sceneKind = z
-  .enum(["night", "memory", "blush", "covers", "heart", "coffee", "metronome", "typing", "receipt", "cart", "pay"])
-  .describe("Scène : nuit (lit vu de dessus sous la lune), souvenir (bulle qui remonte), rougeur (visage qui rougit), couverture (remontée jusqu’au nez), cœur (point rouge qui bat dans la poitrine), café (deux collègues de profil attendent leur café, regards qui se croisent), metronome (balancier qui bat en rythme), typing (message lu, « en train d’écrire… » qui disparaît), receipt (ticket de caisse qui se déroule sans fin, total sur bandeau rouge), cart (panier en ligne avec chrono rouge « Réservé encore »), pay (paiement en un geste : feuille de paiement, double clic, coche)");
+  .enum(["night", "memory", "blush", "covers", "heart", "coffee", "metronome", "typing", "receipt", "cart", "pay", "polaroid", "advent", "tabletop", "tree", "garland", "paperchain", "checklist"])
+  .describe("Scène : nuit (lit vu de dessus sous la lune), souvenir (bulle qui remonte), rougeur (visage qui rougit), couverture (remontée jusqu’au nez), cœur (point rouge qui bat dans la poitrine), café (deux collègues de profil attendent leur café, regards qui se croisent), metronome (balancier qui bat en rythme), typing (message lu, « en train d’écrire… » qui disparaît), receipt (ticket de caisse qui se déroule sans fin, total sur bandeau rouge), cart (panier en ligne avec chrono rouge « Réservé encore »), pay (paiement en un geste : feuille de paiement, double clic, coche), polaroid (photo de Noël parfaite qui se décolle et révèle le vrai Noël, gribouillé), advent (calendrier de l’Avent : les cases s’ouvrent, la 24 révèle une étoile), tabletop (table de fête vue de dessus, places en pointillés, une seule assiette), tree (sapin qui clignote, cadeaux), garland (guirlande lumineuse qui s’éteint, une ampoule rouge reste), paperchain (bonshommes en papier coupés aux ciseaux, le dernier s’éloigne), checklist (liste « Cette année » : une case cochée, une ligne barrée)");
 
 const motifKind = z
-  .enum(["spiral", "ripples", "waves", "knot", "orbit", "split", "rally", "fray", "tag", "scale"])
-  .describe("Motif abstrait : spirale, ondes, vagues, pelote, orbite, forme fendue, échange (balle renvoyée qui reste suspendue), lien qui s’effiloche, étiquette de prix barrée avec macaron −50 %, balance qui penche du côté de la perte");
+  .enum(["spiral", "ripples", "waves", "knot", "orbit", "rally", "tag", "scale"])
+  .describe("Motif abstrait : spirale, ondes, vagues, pelote, orbite, échange (balle renvoyée qui reste suspendue), étiquette de prix barrée avec macaron −50 %, balance qui penche du côté de la perte");
 
 const sfxName = z
   .enum(["tick", "pop", "whoosh", "rustle", "crack", "buzz", "thud"])

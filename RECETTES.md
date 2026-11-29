@@ -43,12 +43,16 @@ Avec `textPos: "top"`, le visuel descend automatiquement dans la moitié basse.
 | `ground` | un téléphone qui surgit d'une ligne, mécaniquement | `pace` : slow, fast |
 | `context` | un décor seul, centré, qui surgit du sol | `kind` : elevator, queue |
 | `mascot` | la mascotte : un litchi en risographie (couche rouge décalée sous un trait d'encre, écailles, petite tige sèche), qui apparaît en fondu puis flotte doucement | `mood` : content, perplexe (penché, « ? »), surpris, reveur (yeux fermés, bulle), gene (regard de côté, goutte) · `size` : small, medium, large · `position` : center, bottom (texte en haut), corner (petite, dans un coin) |
-| `scene` | petite illustration en trait d'encre avec couche rouge, qui apparaît en montant | `kind` : night (lit vu de dessus sous la lune), blush (visage qui rougit), covers (couverture remontée jusqu'au nez), heart (point rouge qui bat dans la poitrine), coffee (deux collègues attendent leur café), metronome (balancier en rythme), typing (« en train d'écrire… » qui disparaît) |
-| `motif` | forme abstraite en trait d'encre avec couche rouge | `kind` : spiral, ripples, waves, knot, orbit, split (cercle qui se fend), rally (balle renvoyée qui reste suspendue), fray (lien qui s'effiloche), tag (étiquette de prix barrée, macaron −50 %), scale (balance qui penche du côté de la perte) |
+| `scene` | petite illustration en trait d'encre avec couche rouge, qui apparaît en montant | `kind` : night (lit vu de dessus sous la lune), blush (visage qui rougit), covers (couverture remontée jusqu'au nez), heart (point rouge qui bat dans la poitrine), coffee (deux collègues attendent leur café), metronome (balancier en rythme), typing (« en train d'écrire… » qui disparaît), receipt (ticket de caisse qui se déroule, total sur bandeau rouge), cart (panier en ligne, chrono « Réservé encore »), pay (paiement en un geste : feuille de paiement, double clic, coche), polaroid (photo de Noël qui se décolle et révèle le vrai Noël), advent (calendrier de l’Avent, la case 24 révèle une étoile), tabletop (table vue de dessus, une seule assiette), tree (sapin qui clignote, cadeaux), garland (guirlande qui s’éteint, une ampoule rouge reste), paperchain (bonshommes en papier coupés aux ciseaux), checklist (liste « Cette année », une case cochée, une ligne barrée) |
+| `motif` | forme abstraite en trait d'encre avec couche rouge | `kind` : spiral, ripples, waves, knot, orbit, rally (balle renvoyée qui reste suspendue), tag (étiquette de prix barrée, macaron −50 %), scale (balance qui penche du côté de la perte) |
 | `custom` | mode expert : calques détaillés (ex. mascotte combinée à un autre objet) | `layers`, `cameraDetail` |
 
 Deux plans `pattern` consécutifs avec la même `seed` montrent la même grille : utile pour couper une phrase en deux
 sans changer d'image.
+
+Deux plans `scene` ou `motif` consécutifs de même `kind`, le second avec `continued: true`, forment un seul plan-séquence :
+même place, même échelle, caméra prolongée sans saut, et l'animation continue là où elle en était. Les scènes
+pensées pour ça (polaroid, paperchain, checklist) placent leur deuxième temps au moment de la coupe (`cue`).
 
 Exemple de plan mascotte :
 

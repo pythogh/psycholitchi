@@ -264,6 +264,23 @@ export const expandShots = (shots: RecipeShot[]): Shot[] => {
     prev.cue = end;
     cur.from = end + (cur.at ?? 0);
     cur.cue = end;
+    // Même visuel, même place : position et échelle identiques, quel que soit le texte du plan
+    cur.x = prev.x;
+    cur.y = prev.y;
+    cur.scale = prev.scale;
+    // La caméra reprend exactement là où le plan précédent s'est arrêté (sinon le visuel « saute »),
+    // puis continue doucement dans le même sens
+    const pc = out[i - 1].camera ?? {};
+    const [z0, z1] = pc.zoom ?? [1, 1.07];
+    const xEnd = pc.x ? pc.x[1] : 0;
+    const yEnd = pc.y ? pc.y[1] : 0;
+    const dz = Math.max(-0.03, Math.min(0.03, (z1 - z0) * 0.5));
+    const rate = (a?: [number, number]) => (a ? (a[1] - a[0]) * 0.5 : 0);
+    out[i].camera = {
+      zoom: [z1, z1 + dz],
+      x: [xEnd, xEnd + rate(pc.x)],
+      y: [yEnd, yEnd + rate(pc.y)],
+    };
   }
   return out;
 };

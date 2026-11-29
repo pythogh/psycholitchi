@@ -148,59 +148,6 @@ const Orbit: React.FC<P> = ({ t }) => {
   );
 };
 
-/** Forme qui se fend : une moitié hachurée (la scène), l'autre rouge qui bat (la sensation), des éclats qui s'échappent. */
-const Split: React.FC<P> = ({ t }) => {
-  const pal = usePalette();
-  const { dx, dy } = useRiso();
-  const crack = ramp(t, 0.1, 0.35);
-  const open = ramp(t, 0.4, 0.7, "inOut");
-  const sep = 70 * open;
-  const beat = 1 + 0.045 * Math.max(0, Math.sin(t * 7)) * open;
-  const zig = "L 22,130 L -10,85 L 26,40 L -6,0 L 20,-45 L -14,-90 L 12,-135 Z";
-  const left = `M 0,-185 A 185 185 0 0 0 0,185 ${zig}`;
-  const right = `M 0,-185 A 185 185 0 0 1 0,185 ${zig}`;
-  const shards = [
-    { x: 0, y: -120, a: -1.9, r: 0 },
-    { x: 5, y: 20, a: 0.4, r: 1 },
-    { x: -5, y: 110, a: 2.4, r: 2 },
-  ];
-  return (
-    <g>
-      <defs>
-        <clipPath id="split-left-clip">
-          <path d={left} />
-        </clipPath>
-      </defs>
-      {/* Moitié gauche : la scène, en hachures d'encre */}
-      <g transform={`translate(${-sep}, ${sep * 0.12}) rotate(${-7 * open})`}>
-        <g clipPath="url(#split-left-clip)" opacity={0.55}>
-          {Array.from({ length: 16 }, (_, i) => (
-            <path key={i} d={`M ${-260 + i * 26},200 L ${-60 + i * 26},-200`} {...ink(pal.fg, 4)} />
-          ))}
-        </g>
-        <path d={left} {...ink(pal.fg, 8)} />
-      </g>
-      {/* Moitié droite : la sensation, rouge, qui bat */}
-      <g transform={`translate(${sep}, ${-sep * 0.12}) rotate(${7 * open}) scale(${beat})`}>
-        <path d={right} transform={`translate(${dx * 1.5}, ${dy * 1.5})`} fill={pal.shadow} opacity={0.92} />
-        <path d={right} {...ink(pal.fg, 8)} />
-        <path d="M 70,-60 C 95,-30 95,30 70,60 M 115,-85 C 150,-40 150,40 115,85" {...ink(pal.fg, 5)} opacity={open * (0.5 + 0.5 * Math.sin(t * 7))} />
-      </g>
-      {/* Fissure qui se dessine, puis éclats qui s'échappent */}
-      <path d="M 0,-185 L 12,-135 L -14,-90 L 20,-45 L -6,0 L 26,40 L -10,85 L 22,130 L 0,185" {...ink(pal.fg, 6)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - crack} opacity={1 - open} />
-      {shards.map((c, i) => {
-        const p = ramp(t, 0.45 + i * 0.08, 0.9);
-        const x = c.x + Math.cos(c.a) * 40 * p;
-        const y = c.y + Math.sin(c.a) * 40 * p - 60 * p;
-        return (
-          <path key={i} d="M -10,-8 L 12,-4 L -2,12 Z" transform={`translate(${x}, ${y}) rotate(${120 * p + c.r * 40})`} {...(i === 1 ? { fill: pal.shadow } : ink(pal.fg, 4))} opacity={p * (1 - ramp(t, 1.3, 0.4))} />
-        );
-      })}
-    </g>
-  );
-};
-
-
 /**
  * Échange : deux formes se renvoient une balle en rythme, une courbe pointillée garde la trace.
  * Vers le milieu du plan, la balle s'arrête en l'air entre les deux et tremble (le silence).
@@ -270,75 +217,6 @@ const Rally: React.FC<P & { d: number }> = ({ t, d }) => {
             );
           })
         : null}
-    </g>
-  );
-};
-
-
-/**
- * Lien qui s'effiloche : deux ronds reliés par un fil tressé qui se dessine,
- * puis les brins se séparent au milieu, le brin rouge se détend et un « ? » apparaît.
- */
-const Fray: React.FC<P> = ({ t }) => {
-  const pal = usePalette();
-  const { dx, dy } = useRiso();
-  const draw = ramp(t, 0.15, 0.6);
-  const f = ramp(t, 0.75, 0.9, "inOut");
-  const q = ramp(t, 1.3, 0.35);
-  const span = 190;
-  const strand = (k: number) => {
-    const pts: [number, number][] = [];
-    for (let x = -span; x <= span; x += 5) {
-      const mid = Math.exp(-(x * x) / (2 * 65 * 65));
-      const tight = 9 * (1 - 0.7 * mid * f);
-      const y =
-        tight * Math.sin(x / 15 + (k * Math.PI * 2) / 3 + t * 0.8) +
-        (k - 1) * 50 * mid * f +
-        (k === 1 ? 28 * mid * f : 0) +
-        3 * mid * f * Math.sin(t * 5 + k);
-      pts.push([x, y]);
-    }
-    return toPath(pts);
-  };
-  const dash = { pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - draw };
-  const ends = [-span - 58, span + 58];
-  const fibers = [
-    { x: -40, y: -42, a: -2.3 },
-    { x: 35, y: -46, a: -0.8 },
-    { x: -15, y: 62, a: 2.0 },
-    { x: 48, y: 58, a: 0.9 },
-  ];
-  return (
-    <g>
-      {[0, 2, 1].map((k) => (
-        <path key={k} d={strand(k)} {...ink(k === 1 ? pal.shadow : pal.fg, k === 1 ? 10 : 8)} {...dash} />
-      ))}
-      {fibers.map((b, i) => {
-        const p = ramp(t, 0.9 + i * 0.08, 0.5);
-        return (
-          <path
-            key={i}
-            d={`M ${b.x},${b.y} l ${Math.cos(b.a) * 18},${Math.sin(b.a) * 18}`}
-            transform={`translate(${Math.cos(b.a) * 20 * p}, ${Math.sin(b.a) * 20 * p})`}
-            {...ink(pal.fg, 4)}
-            opacity={p * 0.6}
-          />
-        );
-      })}
-      {ends.map((x, i) => {
-        const k = ramp(t, 0.02 + i * 0.1, 0.35);
-        return (
-          <g key={i} transform={`translate(${x}, 0) scale(${mix(0.6, 1, k)})`} opacity={k}>
-            <circle cx={dx * 1.2} cy={dy * 1.2} r={58} fill={pal.shadow} opacity={0.92} />
-            <circle r={58} fill={pal.bg} />
-            <circle r={58} {...ink(pal.fg, 8)} />
-          </g>
-        );
-      })}
-      <g transform={`translate(0, ${mix(-90, -110, q)}) scale(${mix(0.5, 1, q)})`} opacity={q}>
-        <path d="M -20,-62 C -20,-100 24,-100 24,-66 C 24,-42 2,-42 2,-18" {...ink(pal.fg, 8)} />
-        <circle cx={2} cy={8} r={6} fill={pal.fg} />
-      </g>
     </g>
   );
 };
@@ -494,11 +372,9 @@ export const Motif: React.FC<{ layer: MotifLayer; t: number; d: number }> = ({ l
     layer.kind === "waves" ? <Waves t={lt} /> :
     layer.kind === "knot" ? <Knot t={lt} /> :
     layer.kind === "orbit" ? <Orbit t={lt} /> :
-    layer.kind === "fray" ? <Fray t={lt} /> :
     layer.kind === "rally" ? <Rally t={lt} d={d - (layer.at ?? 0)} /> :
     layer.kind === "tag" ? <Tag t={lt} cue={layer.cue} /> :
-    layer.kind === "scale" ? <Scale t={lt} /> :
-    <Split t={lt} />;
+    <Scale t={lt} />;
   return (
     <g transform={`translate(${layer.x}, ${layer.y}) scale(${layer.scale * mix(0.85, 1, k)})`} opacity={k}>
       {inner}
